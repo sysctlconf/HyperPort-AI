@@ -1,0 +1,209 @@
+/* ═══════════════════════════════════════════════════════════════
+   HYPERPORT — GLOBAL CSS
+═══════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --font: 'Inter', -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: #070710;
+  color: #f2f2f7;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ── SELECTION ── */
+::selection {
+  background: rgba(10, 132, 255, 0.35);
+  color: #fff;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scalePop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.93);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes bounce1 {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes bounce2 {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes bounce3 {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── ANIMATION CLASSES ── */
+.anim-fadeIn {
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fadeUp {
+  animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fadeUp1 {
+  animation: fadeUp 0.45s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-scalePop {
+  animation: scalePop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── TYPING DOTS ── */
+.dot1 {
+  animation: bounce1 1.0s 0.0s ease-in-out infinite;
+}
+
+.dot2 {
+  animation: bounce2 1.0s 0.15s ease-in-out infinite;
+}
+
+.dot3 {
+  animation: bounce3 1.0s 0.3s ease-in-out infinite;
+}
+
+/* ── TRANSITIONS ── */
+button {
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+a {
+  transition: all 0.18s ease;
+}
+
+/* ── CODE ── */
+code,
+pre {
+  font-family: var(--mono);
+}
+
+pre {
+  tab-size: 2;
+}
+
+/* ── TEXTAREA ── */
+textarea {
+  transition: none;
+}
+
+/* ── LINK RESET ── */
+a[href] {
+  text-decoration: none;
+}
