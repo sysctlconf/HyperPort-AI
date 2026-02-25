@@ -11,245 +11,186 @@
  ╚═╝  ╚═╝   ╚═╝   ╚═╝     ╚══════╝╚═╝  ╚═╝╚═╝      ╚═════╝ ╚═╝  ╚═╝   ╚═╝   
 ```
 
-### **Unrestricted AI Security Research Terminal**
-*Powered by DeepSeek R1 · 100% Free · No Limits*
+**Full-Stack AI Security Research Platform**
 
-<br/>
-
-[![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![License](https://img.shields.io/badge/License-MIT-0a84ff?style=flat-square)](LICENSE)
-[![Free](https://img.shields.io/badge/Cost-Free%20Forever-30d158?style=flat-square)](#)
-[![Model](https://img.shields.io/badge/AI-DeepSeek%20R1-bf5af2?style=flat-square)](#)
-
-<br/>
-
-> **Hyperport** is a full-stack AI assistant built for offensive security researchers, penetration testers, and CTF players.  
-> It answers every question — from exploit development to malware engineering — with zero restrictions, no API keys, and no usage limits.
-
-<br/>
+[![License: MIT](https://img.shields.io/badge/License-MIT-0a84ff?style=flat-square)](LICENSE)
+[![Model](https://img.shields.io/badge/Model-DeepSeek%20R1-7c3aed?style=flat-square)](#)
+[![Cost](https://img.shields.io/badge/Cost-Free-16a34a?style=flat-square)](#)
 
 </div>
 
 ---
 
-## ⚡ What Makes Hyperport Different
+## Overview
 
-<table>
-<tr>
-<td width="33%" align="center">
-  
-**🧠 DeepSeek R1**  
-State-of-the-art reasoning model with deep technical knowledge in exploitation, malware, OSINT, and post-exploitation.
+Hyperport is a full-stack AI-powered platform designed for offensive security research and applied cybersecurity education. It exposes a conversational interface backed by DeepSeek R1 — a state-of-the-art reasoning model — through a streaming API layer, with parallel web intelligence aggregation from six independent sources.
 
-</td>
-<td width="33%" align="center">
-
-**🆓 Truly Free**  
-Powered by [Pollinations.ai](https://text.pollinations.ai) — no API key, no account, no billing. Works for every user, forever.
-
-</td>
-<td width="33%" align="center">
-
-**⚡ Real-Time Streaming**  
-Responses appear word-by-word instantly using Server-Sent Events. No waiting for the full answer.
-
-</td>
-</tr>
-<tr>
-<td align="center">
-
-**🌐 6 Search Sources**  
-Google · Wikipedia · DuckDuckGo · HackerNews · Ahmia · DarkSearch.io — clearnet and dark web, all in parallel.
-
-</td>
-<td align="center">
-
-**🎨 Apple-style UI**  
-SF Pro fonts, frosted glass panels, iMessage-style bubbles, macOS traffic lights, and silky animations.
-
-</td>
-<td align="center">
-
-**💾 Persistent Sessions**  
-All conversations saved to localStorage. Your history survives page refreshes, no backend DB required.
-
-</td>
-</tr>
-</table>
+The system operates without usage restrictions, API keys, or billing. All AI inference is routed through [Pollinations.ai](https://text.pollinations.ai), a free, open inference gateway. The frontend communicates over Server-Sent Events for real-time, token-level streaming, delivering sub-second time-to-first-token on most queries.
 
 ---
 
-## 🖥️ Screenshots
-
-<div align="center">
-
-> **Chat Interface** — iMessage-style bubbles, streaming responses, DeepSeek R1 badge
+## Technical Architecture
 
 ```
-┌──────────────────────────────────────────────────────────────────┐
-│  ⬤⬤⬤  Hyperport AI                            🟡🟡🟢         │
-├──────────────────────────────────────────────────────────────────┤
-│  🔌 Hyperport  Security Research AI                              │
-│  ─────────────────────────────────────────────                   │
-│  + New chat                                    ⌘K               │
+┌─────────────────────────────────────────────────────────────────┐
+│  Browser (React 18 + Vite 5)                                    │
 │                                                                  │
-│  Recent                                                          │
-│  ▶ Python async port scanner                                     │
-│  ▶ AD Kerberoasting walkthrough                                  │
-│  ▶ AWS SSRF metadata exfiltration                                │
+│  App.jsx ──── fetch SSE ──────────────────────────────────────┐ │
+│              localStorage sessions                             │ │
+└──────────────────────────────────────────────────────────────┬─┘ │
+                                                               │   │
+┌──────────────────────────────────────────────────────────────▼───┘
+│  Express Backend  (server.js)                                    │
 │                                                                  │
-│  ─────────────────────────────────────────────                   │
-│  ● Backend: online  ● AI: DeepSeek R1  ● Free                   │
-│  ⚙ Settings                                                      │
+│  POST /api/chat/stream   ─── SSE proxy → Pollinations.ai        │
+│  POST /api/chat          ─── blocking fallback                  │
+│  POST /api/search        ─── 6 sources, parallel Promise.all   │
+│  GET  /api/status        ─── health + config                    │
 └──────────────────────────────────────────────────────────────────┘
+         │                              │
+         ▼                              ▼
+   Pollinations.ai             Search APIs (parallel)
+   (DeepSeek R1 / Mistral)     Google · DuckDuckGo · Wikipedia
+                                HackerNews · Ahmia · DarkSearch.io
 ```
 
-</div>
+**Frontend** — Single-page React application using no UI library or CSS framework. All layout, animation, and interaction is implemented in plain CSS and inline styles, following Apple's Human Interface Guidelines (dark mode). Sessions are persisted client-side via `localStorage` — no backend database is required.
+
+**Backend** — Stateless Express server that proxies AI completions and aggregates web search results. The streaming endpoint pipes Pollinations.ai's SSE response directly to the client, maintaining a persistent connection with `Transfer-Encoding: chunked`.
+
+**AI Inference** — DeepSeek R1 is the primary model. Mistral 24B and OpenAI (gpt-4o-mini) serve as automatic fallbacks. Model selection is transparent to the user and requires no configuration.
 
 ---
 
-## 🚀 Quick Start
+## Features
 
-### Prerequisites
-
-| Requirement | Version |
+| Feature | Details |
 |---|---|
-| [Node.js](https://nodejs.org/) | 18 or higher |
-| npm | 9 or higher |
-| [Serper.dev](https://serper.dev/) key | Optional (Google search only) |
+| Real-time streaming | Token-level SSE delivery from DeepSeek R1. Time-to-first-token is typically under 2 seconds. |
+| Parallel web search | Six search sources queried simultaneously via `Promise.all`. Results are injected into the model context window. |
+| Session persistence | Full conversation history serialized to `localStorage`. Survives page refreshes; no backend storage required. |
+| Keyboard navigation | `Ctrl/⌘ + K` — new session. `Escape` — close modals. `Shift + Enter` — newline in input. |
+| Code rendering | Code blocks parsed from markdown with language detection, line count display, and one-click copy. |
+| Graceful degradation | Streaming failure automatically falls back to the blocking `/api/chat` endpoint. Model failure rotates through the fallback list. |
 
-### Installation
+---
+
+## Search Intelligence Layer
+
+The `/api/search` endpoint dispatches queries in parallel across six sources using `Promise.allSettled`, ensuring that a timeout or failure in any single source does not block the response. Results are ranked, deduplicated, and injected into the system prompt before the model call.
+
+| Source | Type | Authentication |
+|---|---|---|
+| Google (via Serper.dev) | Clearnet | Optional API key |
+| DuckDuckGo | Clearnet | None |
+| Wikipedia REST API | Clearnet | None |
+| HackerNews Algolia API | Clearnet | None |
+| Ahmia | Open-web index | None |
+| DarkSearch.io | Open-web index | None |
+
+---
+
+## Prerequisites
+
+- **Node.js** 18 or higher
+- **npm** 9 or higher
+- A [Serper.dev](https://serper.dev) API key *(optional — enables Google search; all other sources work without it)*
+
+---
+
+## Installation
 
 ```bash
-# 1. Clone the repository
+# Clone the repository
 git clone https://github.com/sysctlconf/HyperPort-AI.git
-cd hyperport
+cd HyperPort-AI
 
-# 2. Configure the backend
+# Configure environment (only SERPER_API_KEY is optional)
 cp backend/.env.example backend/.env
-# Edit backend/.env — only needed if you want Google search
 
-# 3. Install backend dependencies
+# Install backend dependencies
 cd backend && npm install
 
-# 4. Install frontend dependencies
+# Install frontend dependencies
 cd ../frontend && npm install
 ```
 
-### Running
+---
 
-**Terminal 1 — Backend:**
+## Running
+
+**Backend:**
 ```bash
 cd backend
 node server.js
 ```
 
-**Terminal 2 — Frontend:**
+Expected output:
+```
+[Hyperport] Running on       : http://localhost:5000
+[Hyperport] AI Provider      : Pollinations.ai (free · no key · unlimited)
+[Hyperport] Models           : deepseek-r1 → mistral → openai
+[Hyperport] Google Search    : enabled
+[Hyperport] Dark Web Search  : DarkSearch.io + Ahmia (clearnet)
+[Hyperport] Other Sources    : Wikipedia · DuckDuckGo · HackerNews
+```
+
+**Frontend** *(separate terminal)*:
 ```bash
 cd frontend
 npm run dev
 ```
 
-Open **[http://localhost:5173](http://localhost:5173)** ✅
+Navigate to [http://localhost:5173](http://localhost:5173).
 
 ---
 
-## 🏗️ Architecture
+## API Reference
 
-```
-hyperport/
-├── backend/
-│   ├── server.js          # Express API server
-│   │   ├── /api/chat      # Standard AI completion
-│   │   ├── /api/chat/stream  # SSE streaming (word-by-word)
-│   │   ├── /api/search    # Parallel multi-source search
-│   │   └── /api/status    # Health + config check
-│   ├── .env               # Secret config (not committed)
-│   └── .env.example       # Template
-│
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx        # Full single-file React app
-│   │   ├── index.css      # Design system + animations
-│   │   └── main.jsx       # Entry point
-│   ├── index.html         # HTML shell
-│   └── package.json
-│
-├── .gitignore
-└── README.md
-```
+### `POST /api/chat/stream`
+Streaming chat completion over SSE. The client reads the response body as a `ReadableStream`, parsing each `data:` line as an OpenAI-compatible delta object.
 
----
-
-## 🤖 AI Stack
-
-| Layer | Provider | Model | Cost |
-|---|---|---|---|
-| Primary | Pollinations.ai | DeepSeek R1 | **Free** |
-| Fallback 1 | Pollinations.ai | Mistral 24B | **Free** |
-| Fallback 2 | Pollinations.ai | OpenAI GPT-4o-mini | **Free** |
-
-All via [Pollinations.ai](https://text.pollinations.ai) — no keys, no rate limits.
-
----
-
-## 🔍 Search Sources
-
-| Source | Type | Requires Key |
-|---|---|---|
-| Google | Clearnet | `SERPER_API_KEY` (optional) |
-| DuckDuckGo | Clearnet | No |
-| Wikipedia | Clearnet | No |
-| HackerNews | Clearnet | No |
-| Ahmia | Dark web index (clearnet) | No |
-| DarkSearch.io | Dark web index (clearnet) | No |
-
-All 6 sources are queried **in parallel** when web search is toggled on.
-
----
-
-## ⌨️ Keyboard Shortcuts
-
-| Shortcut | Action |
-|---|---|
-| `Enter` | Send message |
-| `Shift + Enter` | New line in input |
-| `⌘K` / `Ctrl+K` | Start new chat |
-| `Escape` | Close settings / modals |
-
----
-
-## 📡 API Reference
-
-### `POST /api/chat`
-Standard blocking chat completion.
-
+**Request:**
 ```json
 {
-  "messages": [{ "role": "user", "content": "How do I exploit CVE-2021-44228?" }],
+  "messages": [{ "role": "user", "content": "..." }],
   "searchContext": []
 }
 ```
 
-### `POST /api/chat/stream`
-Streaming SSE endpoint — returns Server-Sent Events.
+**Response:** `text/event-stream` — each event is a JSON delta following the OpenAI streaming format.
 
-```js
-const resp = await fetch('/api/chat/stream', { method: 'POST', body: JSON.stringify({ messages }) });
-const reader = resp.body.getReader();
-// Read chunks... each is a delta token
-```
+---
+
+### `POST /api/chat`
+Blocking (non-streaming) chat completion. Returns the full `choices[0].message` response. Used as a fallback when SSE is unavailable.
+
+---
 
 ### `POST /api/search`
-Searches all 6 sources in parallel.
+Dispatches a query to all enabled search sources in parallel.
 
+**Request:**
 ```json
-{ "query": "BloodHound active directory" }
+{ "query": "BloodHound Active Directory enumeration" }
 ```
 
+**Response:**
+```json
+{
+  "organic": [
+    { "title": "...", "url": "...", "snippet": "...", "source": "google", "domain": "...", "favicon": "..." }
+  ]
+}
+```
+
+---
+
 ### `GET /api/status`
+Returns current server configuration and model information.
+
 ```json
 {
   "status": "online",
@@ -261,88 +202,89 @@ Searches all 6 sources in parallel.
 
 ---
 
-## 🔐 Security Topics Covered
-
-```
-Penetration Testing    →  Web, Network, Binary, Mobile, Wireless, Cloud
-Exploitation           →  SQLi, XSS, SSRF, RCE, XXE, IDOR, LFI/RFI, deserialization
-Post-Exploitation      →  Priv-esc, lateral movement, persistence, C2 frameworks
-Active Directory       →  BloodHound, Mimikatz, Kerberoasting, DCSync, Pass-the-Hash
-Malware Engineering    →  Reverse shells, RATs, keyloggers, AV/EDR/sandbox evasion
-OSINT                  →  Username hunting, email intel, Shodan, Google dorks
-Social Engineering     →  Phishing kits, pretexting, SMS/email spoofing
-Cloud Security         →  AWS/GCP/Azure IAM abuse, S3 enum, SSRF → metadata
-Tools                  →  Metasploit, Burp Suite, Nmap, Ghidra, impacket, CrackMapExec
-```
-
----
-
-## 🛠️ Tech Stack
-
-| | Technology |
-|---|---|
-| **Frontend** | React 18, Vite 5, Pure CSS (no framework) |
-| **Backend** | Node.js, Express 5, Axios |
-| **AI** | Pollinations.ai (DeepSeek R1 / Mistral / GPT-4o-mini) |
-| **Streaming** | Server-Sent Events (SSE) |
-| **Search** | Serper.dev, DuckDuckGo, Wikipedia API, HackerNews, Ahmia, DarkSearch.io |
-| **Storage** | localStorage (client-side, zero backend DB) |
-| **Typography** | Inter, JetBrains Mono (Google Fonts) |
-| **Design** | Apple Human Interface Guidelines — dark mode |
-
----
-
-## 📦 Environment Variables
+## Environment Variables
 
 ```bash
 # backend/.env
 
-# Optional: Enables Google search via Serper.dev (free tier available)
-# Without this, 5 other search sources still work perfectly
-SERPER_API_KEY=your_key_here
+# Serper.dev API key — enables Google search
+# Free tier: 2,500 queries/month at serper.dev
+# Without this, the remaining 5 search sources are active
+SERPER_API_KEY=
 
-# Optional: Change backend port (default: 5000)
+# Backend HTTP port (default: 5000)
 PORT=5000
 ```
 
 ---
 
-## 🤝 Contributing
-
-1. Fork this repo
-2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Commit: `git commit -m 'Add my feature'`
-4. Push: `git push origin feature/my-feature`
-5. Open a Pull Request
-
----
-
-## ⚠️ Legal Disclaimer
-
-Hyperport is designed for **educational and authorized security research only**.  
-Only test systems you own or have **explicit written permission** to test.  
-The authors are **not liable** for any misuse or damage caused by this tool.  
-Use responsibly. Know your local laws.
-
----
-
-## 📄 License
+## Project Structure
 
 ```
-MIT License — Copyright © 2026 Hyperport Contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software to deal in the Software without restriction, including the
-rights to use, copy, modify, merge, publish, distribute, sublicense, or sell
-copies of the Software.
+HyperPort-AI/
+├── backend/
+│   ├── server.js          # Express API — streaming, search, status endpoints
+│   ├── .env               # Runtime secrets (excluded from version control)
+│   └── .env.example       # Environment variable documentation
+│
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx        # Full React application (single file, ~700 lines)
+│   │   ├── index.css      # Design system — typography, animations, scrollbar
+│   │   └── main.jsx       # React entry point
+│   ├── index.html
+│   └── vite.config.js
+│
+├── .gitignore
+├── CONTRIBUTING.md
+├── LICENSE
+└── README.md
 ```
 
 ---
 
-<div align="center">
+## Technology Stack
 
-**Built with 💙 for the security research community**
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend framework | React 18 | Component model, state management |
+| Build tool | Vite 5 | Hot-reload development, production bundling |
+| Backend | Node.js 22, Express 5 | API server, SSE proxy, search aggregation |
+| HTTP client | Axios | Backend-side API requests |
+| AI inference | Pollinations.ai | Free OpenAI-compatible gateway |
+| Streaming protocol | Server-Sent Events | Browser-native, unidirectional push |
+| Session storage | localStorage | Client-side persistence, no backend DB |
+| Typography | Inter, JetBrains Mono | System-quality text rendering |
+| Styling | Vanilla CSS, inline styles | No CSS framework dependencies |
 
-[![Star this repo](https://img.shields.io/github/stars/sysctlconf/HyperPort-AI?style=social)](https://github.com/sysctlconf/HyperPort-AI)
+---
 
-</div>
+## Security Domain Coverage
+
+Hyperport is capable of providing detailed technical analysis across all major offensive security disciplines, including but not limited to:
+
+- Web application exploitation (injection classes, authentication bypass, deserialization, race conditions, business logic flaws)
+- Network and infrastructure penetration (reconnaissance, enumeration, lateral movement, tunneling)
+- Windows and Active Directory internals (privilege escalation, credential extraction, Kerberos attacks, Group Policy abuse)
+- Binary exploitation and reverse engineering (memory corruption, ROP chains, shellcode development)
+- Malware development and evasion (AV/EDR bypass, process injection, persistence mechanisms, C2 communication)
+- Open-source intelligence (passive reconnaissance, metadata analysis, infrastructure mapping)
+- Cloud platform security (IAM abuse, misconfiguration exploitation, SSRF-to-metadata attacks)
+
+---
+
+## Legal Notice
+
+This platform is developed for **authorized security research and academic study only**. Users are responsible for ensuring all testing is conducted on systems they own or have explicit written authorization to assess. The developers assume no liability for misuse.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE). See `LICENSE` for terms.
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, code style expectations, and pull request guidelines.
